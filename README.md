@@ -15,7 +15,7 @@ This sample extends Sitefinity's server-side Insight tracking for user registrat
 ## Setup and customization
 
 1. Connect the site to Sitefinity Insight and ensure server-side tracking is configured. The sample project targets .NET Framework 4.8 and references the Sitefinity Insight connector and client libraries.
-2. Copy the three files from `SitefinityWebApp\InsightEventExtensions` into your Sitefinity web project and include them in the project if necessary. If you use a different namespace, update the namespace in all three files and the handler type in your Sitefinity configuration.
+2. Copy the three files from `SitefinityWebApp\InsightEventExtensions` into your Sitefinity web project and include them in the project if necessary. Change the namespace in all three files to match your project; if you do, also update the handler registration in step 5 to use that namespace.
 3. In `CustomUserRegisteredTrackingHandler.cs`, replace the example `companyDomains` value (`@admin.com`) with the email-domain strings appropriate for your organization. The sample uses a case-sensitive substring check, not an exact email-domain or authorization check; adapt the matching logic to your requirements before relying on it.
 4. Adjust `guestRegisteredPredicate`, `invitedPredicate`, and `invitedBy` if you want different interaction labels or values in Insight. Also review the ` via secured form` suffix for authenticated registrations.
 5. In the connector's `serverHandlers` configuration, disable the default registration handler and add the custom handler. For example, within `App_Data\Sitefinity\Configuration\DigitalExperienceCloudConnectorConfig.config`:
@@ -27,7 +27,7 @@ This sample extends Sitefinity's server-side Insight tracking for user registrat
    </serverHandlers>
    ```
 
-   The `config` namespace is declared on the configuration document's root element. Use the actual namespace of your copied handler, and preserve the site's other connector settings and handlers. Do not copy connection credentials from another environment.
+   If you changed the namespace, replace `SitefinityWebApp.InsightEventExtensions` in the custom handler's `handlerType` with your namespace. The `config` namespace is declared on the configuration document's root element. Preserve the site's other connector settings and handlers, and do not copy connection credentials from another environment.
 6. Build and deploy the project, then verify authenticated guest registration, anonymous registration with a matching contact email, and the default anonymous registration path in Insight.
 
 For more details, see [Track data server-side](https://www.progress.com/documentation/sitefinity-cms/insight/track-data-server-side).
