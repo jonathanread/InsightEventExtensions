@@ -1,3 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Files/">
+    <File Path="../.gitignore" />
+    <File Path="../README.md" />
+  </Folder>
   <Project Path="SitefinityWebApp.csproj" Id="1419c8db-fe91-464f-8955-c7c3b3b766e9" />
 </Solution>
