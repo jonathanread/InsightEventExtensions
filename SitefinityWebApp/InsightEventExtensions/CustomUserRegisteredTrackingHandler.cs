@@ -13,6 +13,7 @@ namespace SitefinityWebApp.InsightEventExtensions
         #region Variables and privates
         //Use a custom contact service to get the current contact and their properties, including email address
         private readonly InsightContactService contactService = new InsightContactService();
+        private readonly SitefinityUserService userService = new SitefinityUserService();
 
         //These are the company/employee domains that we want to track when a guest is being registered by an employee or authenticated user.
         //This is used to determine if the contact who is registering the guest is an employee or not.
@@ -39,10 +40,16 @@ namespace SitefinityWebApp.InsightEventExtensions
             //get the if/subject of the user that was created in the registration process so we can send the interaction to them
             //as well, this is the 'value' of the interaction
             var userRegisterIdSubject = @event.UserId.ToString();
+            var registeredUser = this.userService.GetUser(userRegisterIdSubject, @event.MembershipProviderName);
 
             //Get the currently logged in user
             var currentIdentity = ClaimsManager.GetCurrentIdentity();
-            
+
+            if(registeredUser != null && registeredUser.Email != null)
+            {
+                obj = registeredUser.Email;
+            }
+
             //continue to track for autenticated users but modify the Predicate (label) and don't map the email from the reistration
             //to the user/contact who is filling out the form
             if (currentIdentity.IsAuthenticated)

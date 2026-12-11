@@ -1184,6 +1184,7 @@
     <Compile Include="InsightEventExtensions\CustomUserRegisteredTrackingHandler.cs" />
     <Compile Include="InsightEventExtensions\InsightContact.cs" />
     <Compile Include="InsightEventExtensions\InsightContactService.cs" />
+    <Compile Include="InsightEventExtensions\SitefinityUserService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

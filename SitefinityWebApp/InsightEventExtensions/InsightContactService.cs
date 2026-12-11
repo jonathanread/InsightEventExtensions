@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 using Telerik.DigitalExperienceCloud.Client;
 using Telerik.Microsoft.Practices.EnterpriseLibrary.Caching;
@@ -38,7 +36,7 @@ namespace SitefinityWebApp.InsightEventExtensions
 
         /// <summary>
         /// Gets a contact with Email and case-insensitive, named Properties, or null when Insight returns no contact.
-        /// Successful contact and property-name lookups use Sitefinity's cache with five-minute absolute expiration.
+        /// Property definitions are cached per site for five minutes; contacts are retrieved on every call.
         /// </summary>
         public InsightContact GetContact(string subject)
         {
@@ -49,14 +47,8 @@ namespace SitefinityWebApp.InsightEventExtensions
 
             var config = ObjectFactory.Resolve<IDataIntelligenceConnectorConfigWrapper>();
             var apiKey = config.GetApiKeyForCurrentSite();
-            var scope = CreateCacheKey(config.ApiServerUrl + "-" + apiKey + "-" + SystemManager.CurrentContext.CurrentSite.Id);
             var cache = SystemManager.GetCacheManager(CacheManagerInstance.Global);
-            var contactKey = scope + ":Contact:" + CreateCacheKey(subject);
-            var cachedContact = cache.GetData(contactKey) as InsightContact;
-            if (cachedContact != null)
-            {
-                return cachedContact;
-            }
+            var propertyNamesKey = typeof(InsightContactService).FullName + ":PropertyNames:" + SystemManager.CurrentContext.CurrentSite.Id;
 
             var clientFactory = ObjectFactory.Resolve<IInsightClientFactory>();
             var client = clientFactory.GetPersonalizationClient(apiKey);
@@ -77,7 +69,7 @@ namespace SitefinityWebApp.InsightEventExtensions
             var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             if (info.Properties != null && info.Properties.Count > 0)
             {
-                var propertyNames = GetPropertyNames(cache, scope, clientFactory, apiKey);
+                var propertyNames = GetPropertyNames(cache, propertyNamesKey, clientFactory, apiKey);
                 foreach (var property in info.Properties)
                 {
                     string name;
@@ -90,14 +82,11 @@ namespace SitefinityWebApp.InsightEventExtensions
                 }
             }
 
-            var contact = new InsightContact(subject, properties);
-            cache.Add(contactKey, contact, CacheItemPriority.Normal, null, new AbsoluteTime(CacheDuration));
-            return contact;
+            return new InsightContact(subject, properties);
         }
 
-        private static IDictionary<Guid, string> GetPropertyNames(ICacheManager cache, string scope, IInsightClientFactory clientFactory, string apiKey)
+        private static IDictionary<Guid, string> GetPropertyNames(ICacheManager cache, string key, IInsightClientFactory clientFactory, string apiKey)
         {
-            var key = scope + ":PropertyNames";
             var propertyNames = cache.GetData(key) as IDictionary<Guid, string>;
             if (propertyNames != null)
             {
@@ -139,14 +128,6 @@ namespace SitefinityWebApp.InsightEventExtensions
 
                 cache.Add(key, names, CacheItemPriority.Normal, null, new AbsoluteTime(CacheDuration));
                 return names;
-            }
-        }
-
-        private static string CreateCacheKey(string value)
-        {
-            using (var hash = SHA256.Create())
-            {
-                return typeof(InsightContactService).FullName + ":" + Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(value)));
             }
         }
     }
